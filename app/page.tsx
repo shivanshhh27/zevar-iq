@@ -11,6 +11,7 @@ import { Category, CATEGORIES, DesignTags, LOW_CONFIDENCE, PRICE_BANDS, STYLES }
 import { categoryForOrnament, parseStockCsv, StockRow } from "@/lib/stockCsv";
 import { Bill, billToSale } from "@/lib/billing";
 import Billing from "@/components/Billing";
+import ChatBot from "@/components/ChatBot";
 
 type Item = {
   id: string; // file name without extension; must match design_id in the sales file
@@ -940,6 +941,7 @@ export default function Home() {
           </a>
         </div>
       </footer>
+      <ChatBot />
     </div>
   );
 }

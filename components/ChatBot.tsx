@@ -1,0 +1,109 @@
+"use client";
+
+// A small chat bubble in the corner. It sends the conversation to /api/chat, which asks the Pinecone Assistant.
+
+import { useEffect, useRef, useState } from "react";
+
+type Msg = { role: "user" | "assistant"; content: string };
+
+const STARTERS = ["What does Zevar IQ do?", "Is my data stored?", "What does it cost?"];
+
+export default function ChatBot() {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages, busy, open]);
+
+  async function send(question: string) {
+    const q = question.trim();
+    if (!q || busy) return;
+    const next: Msg[] = [...messages, { role: "user", content: q }];
+    setMessages(next);
+    setText("");
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.reply === "string") setMessages([...next, { role: "assistant", content: data.reply }]);
+      else setError(data.error || "The chatbot could not answer right now. Please try again.");
+    } catch {
+      setError("Could not reach the chatbot. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+      {open && (
+        <div className="card flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden p-0" role="dialog" aria-label="Zevar IQ chat">
+          <div className="flex items-center justify-between px-4 py-3" style={{ background: "var(--navy-900)", color: "#fff" }}>
+            <span className="font-bold">Ask Zevar IQ</span>
+            <button className="text-sm font-bold underline" onClick={() => setOpen(false)}>
+              Close
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+            {messages.length === 0 && (
+              <div>
+                <p style={{ color: "var(--muted)" }}>Ask about what Zevar IQ does, how it works, your data, or pricing.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {STARTERS.map((s) => (
+                    <button key={s} className="chip chip-gold" onClick={() => send(s)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {messages.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+                <p
+                  className="max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2"
+                  style={m.role === "user" ? { background: "var(--gold)", color: "#111" } : { background: "#fff", border: "1px solid var(--line)" }}
+                >
+                  {m.content}
+                </p>
+              </div>
+            ))}
+            {busy && (
+              <p className="text-xs font-semibold" style={{ color: "var(--muted)" }}>
+                Thinking…
+              </p>
+            )}
+            {error && <p className="alert alert-warn">{error}</p>}
+            <div ref={endRef} />
+          </div>
+
+          <form
+            className="flex gap-2 border-t p-3"
+            style={{ borderColor: "var(--line)" }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(text);
+            }}
+          >
+            <input className="input min-w-0 flex-1" value={text} maxLength={500} placeholder="Type your question" aria-label="Your question" onChange={(e) => setText(e.target.value)} />
+            <button className="btn btn-primary" type="submit" disabled={busy || !text.trim()}>
+              Send
+            </button>
+          </form>
+          <p className="px-3 pb-2 text-[11px]" style={{ color: "var(--muted)" }}>
+            AI answers can be wrong. Please check anything important.
+          </p>
+        </div>
+      )}
+      <button className="btn btn-primary shadow-lg" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        {open ? "Hide chat" : "Chat with us"}
+      </button>
+    </div>
+  );
+}
