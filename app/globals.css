@@ -331,7 +331,7 @@ details[open] > summary::before {
 .oli {
   display: block;
   position: relative;
-  width: 128px;
+  width: 64px;
   background: none;
   border: 0;
   padding: 0;
@@ -391,6 +391,6 @@ details[open] > summary::before {
 }
 @media (max-width: 640px) {
   .oli {
-    width: 100px;
+    width: 56px;
   }
 }
