@@ -45,7 +45,13 @@ export default function ChatBot() {
       {open && (
         <div className="card flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden p-0" role="dialog" aria-label="Zevar IQ chat">
           <div className="flex items-center justify-between px-4 py-3" style={{ background: "var(--navy-900)", color: "#fff" }}>
-            <span className="font-bold">Ask Zevar IQ</span>
+            <span className="flex items-center gap-3">
+              <span className="oli-avatar" aria-hidden="true" />
+              <span className="leading-tight">
+                <span className="block font-bold">Ask Oli</span>
+                <span className="block text-xs font-normal opacity-75">Zevar IQ assistant</span>
+              </span>
+            </span>
             <button className="text-sm font-bold underline" onClick={() => setOpen(false)}>
               Close
             </button>
@@ -101,9 +107,19 @@ export default function ChatBot() {
           </p>
         </div>
       )}
-      <button className="btn btn-primary shadow-lg" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        {open ? "Hide chat" : "Chat with us"}
-      </button>
+      <div className="flex flex-col items-center gap-1">
+        {!open && (
+          <button className="oli" onClick={() => setOpen(true)} aria-label="Chat with Oli, the Zevar IQ assistant" title="Hi, I am Oli. Ask me anything!">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/oli/oli-open.png" alt="" width={340} height={356} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="oli-closed" src="/oli/oli-closed.png" alt="" width={340} height={356} aria-hidden="true" />
+          </button>
+        )}
+        <button className="btn btn-primary shadow-lg" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          {open ? "Hide chat" : "Chat with us"}
+        </button>
+      </div>
     </div>
   );
 }

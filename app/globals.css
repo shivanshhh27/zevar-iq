@@ -326,3 +326,71 @@ details[open] > summary::before {
     transition: none;
   }
 }
+
+/* Oli, the chat mascot: floats gently above the chat button and blinks every few seconds. */
+.oli {
+  display: block;
+  position: relative;
+  width: 128px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  animation: oli-bob 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 8px rgba(80, 50, 10, 0.25));
+  transition: transform 0.2s;
+}
+.oli:hover {
+  transform: scale(1.06);
+}
+.oli img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.oli-closed {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: oli-blink 4.6s infinite;
+}
+.oli-avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 9999px;
+  background: #fef9e5 url("/oli/oli-open.png") -5px 3px / 56px auto no-repeat;
+  border: 2px solid var(--gold);
+}
+@keyframes oli-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes oli-blink {
+  0%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  94%,
+  97% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oli,
+  .oli-closed {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .oli {
+    width: 100px;
+  }
+}
