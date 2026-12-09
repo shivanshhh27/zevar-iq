@@ -41,9 +41,9 @@ export default function Billing({ designs, bills, onAdd, onRemove }: { designs: 
   }
 
   return (
-    <section className="card p-6 sm:p-8">
+    <section className="reveal card p-6 sm:p-9">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="text-lg font-bold">Billing (prototype)</h3>
+        <h3 className="text-2xl">Billing (prototype)</h3>
         <span className="chip chip-gold">Each bill records its Design ID</span>
       </div>
       <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
@@ -90,7 +90,7 @@ export default function Billing({ designs, bills, onAdd, onRemove }: { designs: 
             </div>
           </div>
 
-          <div className="rounded-xl border p-4 text-sm" style={{ borderColor: "var(--line)" }}>
+          <div className="rounded-2xl border p-5 text-sm" style={{ borderColor: "var(--gold-300)", background: "linear-gradient(180deg, var(--paper), var(--ivory-2))" }}>
             <div className="flex gap-3">
               {chosen && <img src={chosen.preview} alt={chosen.id} className="h-16 w-16 flex-none rounded-xl object-cover" />}
               <p className="font-bold" style={{ color: "var(--ink)" }}>
@@ -108,7 +108,7 @@ export default function Billing({ designs, bills, onAdd, onRemove }: { designs: 
                   <dd>{v === undefined ? "–" : inr(v as number)}</dd>
                 </div>
               ))}
-              <div className="flex justify-between border-t pt-2 text-base font-bold" style={{ borderColor: "var(--line)" }}>
+              <div className="flex justify-between border-t pt-2 font-[family-name:var(--font-fraunces)] text-xl font-semibold" style={{ borderColor: "var(--line)" }}>
                 <dt>Total</dt>
                 <dd>{preview ? inr(preview.total) : "–"}</dd>
               </div>
@@ -123,10 +123,10 @@ export default function Billing({ designs, bills, onAdd, onRemove }: { designs: 
 
       {bills.length > 0 && (
         <div className="mt-6">
-          <h4 className="text-sm font-bold">Bills made here ({bills.length})</h4>
+          <h4 className="text-base">Bills made here ({bills.length})</h4>
           <ul className="mt-2 divide-y text-sm" style={{ borderColor: "var(--line)" }}>
             {bills.map((b, i) => (
-              <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <li key={i} className="pop flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
                   <b>{b.designId}</b> · {b.grams} g · {b.date}
                 </span>

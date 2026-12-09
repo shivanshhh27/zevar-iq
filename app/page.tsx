@@ -12,6 +12,8 @@ import { categoryForOrnament, parseStockCsv, StockRow } from "@/lib/stockCsv";
 import { Bill, billToSale } from "@/lib/billing";
 import Billing from "@/components/Billing";
 import ChatBot from "@/components/ChatBot";
+import Image from "next/image";
+import { CountUp, MotionRoot, useHeaderState } from "@/components/Motion";
 
 type Item = {
   id: string; // file name without extension; must match design_id in the sales file
@@ -68,13 +70,13 @@ function toStock(items: Item[]): StockItem[] {
 }
 
 // The logo mark: a faceted gem in gold, drawn inline so it needs no image file.
-function Logo() {
+function Logo({ size = 32 }: { size?: number }) {
   return (
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <defs>
         <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6d27a" />
-          <stop offset="1" stopColor="#d8962c" />
+          <stop offset="0" stopColor="#f6e2a0" />
+          <stop offset="1" stopColor="#c28a2a" />
         </linearGradient>
       </defs>
       <path d="M8 4h16l6 8-14 17L2 12z" fill="url(#gem)" />
@@ -95,58 +97,71 @@ function Icon({ name }: { name: string }) {
     file: <path d="M7 3h7l5 5v13H7V3zm7 0v5h5M10 13h6M10 17h6" />,
   };
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
   );
 }
 
-// The hero artwork: a soft gold shape, a sample dashboard card, and the three things being tracked.
+function Tick() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" className="flex-none">
+      <circle cx="8" cy="8" r="8" fill="rgba(232,200,114,0.2)" />
+      <path d="M4.5 8.2l2.4 2.4 4.6-5" stroke="#e8c872" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// The hero artwork: a carved arch holding a real sample photo, a sample dashboard card, and the three things being tracked.
 // All numbers here are from the built-in sample data and are labelled as a sample.
 function HeroArt() {
   const bars = [38, 62, 44, 80, 55, 70];
   return (
-    <div className="relative mx-auto h-[380px] w-full max-w-[540px] sm:h-[430px]" aria-hidden="true">
-      <svg viewBox="0 0 540 430" className="absolute inset-0 h-full w-full">
-        <path d="M120 70c60-60 190-62 260-10s112 140 70 220-150 130-250 112S40 330 30 230 60 130 120 70z" fill="#f7e4a6" />
-        <circle cx="96" cy="64" r="22" fill="#f3d98b" />
-        <path d="M60 300c40 60 150 100 240 90" stroke="#d8962c" strokeOpacity="0.5" strokeWidth="2" fill="none" />
+    <div className="relative mx-auto h-[600px] w-full max-w-[560px] sm:h-[540px]">
+      <svg className="spin-slow absolute left-1/2 top-1/2 -z-0 h-[120%] w-[120%] -translate-x-1/2 -translate-y-1/2 opacity-30" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#e8c872" strokeWidth="0.4" strokeDasharray="1 3" />
+        <circle cx="100" cy="100" r="78" fill="none" stroke="#e8c872" strokeWidth="0.4" />
       </svg>
-      <div className="absolute left-3 top-10 w-[300px] rounded-2xl bg-white p-5 sm:left-8 sm:w-[340px]" style={{ boxShadow: "0 20px 50px rgba(80,50,0,0.18)" }}>
+      <div className="enter absolute right-0 top-0 h-[62%] w-[80%] overflow-hidden sm:h-[88%] sm:w-[72%]" style={{ "--d": "250ms", borderRadius: "999px 999px 22px 22px", boxShadow: "0 0 0 2px #c9973a, 0 0 0 9px rgba(201,151,58,0.18), 0 40px 80px rgba(0,0,0,0.5)" } as React.CSSProperties}>
+        <Image src="/sample/photos/D19.jpg" alt="Polki pearl choker with an emerald drop, one of the sample designs" fill priority sizes="(max-width: 640px) 70vw, 400px" className="object-cover" />
+      </div>
+      <div className="enter float-a glass absolute left-0 top-[44%] w-[250px] sm:top-[18%] p-4 sm:w-[290px] sm:p-5" style={{ "--d": "550ms" } as React.CSSProperties}>
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+          <span className="text-sm font-bold" style={{ color: "var(--muted)" }}>
             Stuck gold
           </span>
           <span className="chip chip-gold">Sample data</span>
         </div>
-        <div className="mt-2 text-4xl font-extrabold" style={{ color: "var(--ink)" }}>
-          243 <span className="text-lg font-bold">g</span>
+        <div className="mt-1 font-[family-name:var(--font-fraunces)] text-5xl font-semibold" style={{ color: "var(--ink)" }}>
+          <CountUp value={243} /> <span className="text-xl">g</span>
         </div>
         <div className="text-xs" style={{ color: "var(--muted)" }}>
           6 designs unsold for 12 months
         </div>
-        <div className="mt-4 flex h-16 items-end gap-2">
+        <div className="mt-3 flex h-14 items-end gap-2">
           {bars.map((h, i) => (
-            <div key={i} className="flex-1 rounded-md" style={{ height: h + "%", background: i === 3 ? "var(--gold)" : "#f1e2b4" }} />
+            <div key={i} className="bar flex-1 rounded-md" style={{ height: h + "%", background: i === 3 ? "linear-gradient(180deg,#e8c872,#b2802b)" : "#f1e2b4", animationDelay: 900 + i * 90 + "ms" }} />
           ))}
         </div>
       </div>
-      <div className="absolute bottom-6 right-0 w-[210px] space-y-3 sm:right-2">
+      <div className="absolute bottom-0 left-0 right-0 grid grid-cols-3 gap-2 sm:left-[10%] sm:right-auto sm:w-[236px] sm:grid-cols-1 sm:gap-2.5">
         {[
-          { icon: "bag", label: "Purchases", value: "30 pieces" },
-          { icon: "gem", label: "Inventory", value: "20 designs" },
-          { icon: "chart", label: "Sales", value: "16 sold" },
-        ].map((t) => (
-          <div key={t.label} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3" style={{ boxShadow: "0 12px 30px rgba(80,50,0,0.16)" }}>
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ background: "var(--cream)", color: "var(--gold)" }}>
-              <Icon name={t.icon} />
-            </span>
-            <div className="leading-tight">
-              <div className="text-xs font-semibold" style={{ color: "var(--muted)" }}>
-                {t.label}
-              </div>
-              <div className="text-sm font-extrabold" style={{ color: "var(--ink)" }}>
-                {t.value}
+          { icon: "bag", label: "Purchases", value: "30 pieces", f: "float-b" },
+          { icon: "gem", label: "Inventory", value: "20 designs", f: "float-c" },
+          { icon: "chart", label: "Sales", value: "16 sold", f: "float-a" },
+        ].map((t, i) => (
+          <div key={t.label} className={`enter ${t.f}`} style={{ "--d": 900 + i * 140 + "ms" } as React.CSSProperties}>
+            <div className="glass flex flex-col items-center gap-1.5 px-2 py-2.5 text-center sm:flex-row sm:gap-3 sm:px-3.5 sm:text-left" style={{ borderRadius: 16, boxShadow: "0 14px 34px rgba(0,0,0,0.4)" }}>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ background: "var(--maroon-900)", color: "var(--gold-300)" }}>
+                <Icon name={t.icon} />
+              </span>
+              <div className="leading-tight">
+                <div className="text-xs font-semibold" style={{ color: "var(--muted)" }}>
+                  {t.label}
+                </div>
+                <div className="text-sm font-extrabold" style={{ color: "var(--ink)" }}>
+                  {t.value}
+                </div>
               </div>
             </div>
           </div>
@@ -155,6 +170,22 @@ function HeroArt() {
     </div>
   );
 }
+
+// A section heading block used all down the page.
+function Head({ kicker, title, sub, dark, left }: { kicker?: string; title: string; sub?: string; dark?: boolean; left?: boolean }) {
+  return (
+    <div className={`reveal max-w-3xl ${left ? "" : "mx-auto text-center"}`}>
+      {kicker && <span className="kicker">{kicker}</span>}
+      <h2 className="mt-3 text-4xl sm:text-5xl lg:text-[3.4rem]">{title}</h2>
+      {sub && (
+        <p className="mt-5 text-lg" style={{ color: dark ? "rgba(251,246,234,0.72)" : "var(--muted)" }}>
+          {sub}
+        </p>
+      )}
+    </div>
+  );
+}
+
 
 export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
@@ -455,89 +486,92 @@ export default function Home() {
   const unsureCount = analysis ? shown.filter(isUnsure).length : 0;
   const failedCount = items.filter((i) => i.status === "failed" && !i.tags).length;
 
+  const { scrolled, progress } = useHeaderState();
+
   return (
     <div id="top" className="flex min-h-screen flex-col">
-      {/* Sticky black header */}
-      <header className="site-header">
-        <nav className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Main">
+      <MotionRoot />
+      {/* Header: clear over the hero, then a blurred maroon bar */}
+      <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
+        <nav className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6" aria-label="Main">
           <a href="#top" className="flex items-center gap-2.5">
             <Logo />
-            <span className="text-xl tracking-tight text-white">
-              <b className="font-extrabold">Zevar</b>
-              <b className="font-extrabold" style={{ color: "var(--gold)" }}>
-                {" "}
-                IQ
-              </b>
+            <span className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold tracking-tight" style={{ color: "var(--ivory)" }}>
+              Zevar <span style={{ color: "var(--gold-300)" }}>IQ</span>
             </span>
           </a>
-          <div className="hidden items-center gap-7 text-sm font-semibold md:flex">
-            <a href="#top">Home</a>
-            <a href="#features">Features</a>
-            <a href="#how">How it works</a>
-            <a href="#faq">FAQ</a>
+          <div className="hidden items-center gap-8 md:flex">
+            <a href="#top" className="nav-link">
+              Home
+            </a>
+            <a href="#features" className="nav-link">
+              Features
+            </a>
+            <a href="#how" className="nav-link">
+              How it works
+            </a>
+            <a href="#faq" className="nav-link">
+              FAQ
+            </a>
           </div>
           <a href="#try" className="btn btn-primary btn-sm">
             Try it free
           </a>
         </nav>
+        <div className="progress" style={{ "--p": progress } as React.CSSProperties} aria-hidden="true" />
       </header>
 
-      {/* Cream hero */}
+      {/* Hero: the showroom */}
       <section className="hero">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-24">
-          <div>
-            <h1 className="text-4xl font-bold leading-[1.12] sm:text-5xl lg:text-[3.6rem]">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:min-h-[100svh] lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-28">
+          <div className="relative">
+            <h1 className="enter text-[2.6rem] sm:text-6xl lg:text-[4.1rem]" style={{ "--d": "100ms" } as React.CSSProperties}>
               Track Your Purchases, Sales &amp; Inventory
-              <span className="gold-text block">Find Gold Locked in Stock</span>
+              <span className="gold-text mt-1 block">Find Gold Locked in Stock</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg" style={{ color: "var(--text)" }}>
+            <p className="enter mt-7 max-w-xl text-lg sm:text-xl" style={{ "--d": "260ms", color: "rgba(251,246,234,0.78)" } as React.CSSProperties}>
               Add what you bought and what you sold. Zevar IQ&apos;s AI reads every design and shows what is stuck, what sells, and what to reorder from your karigars.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="enter on-dark mt-9 flex flex-wrap gap-3" style={{ "--d": "400ms" } as React.CSSProperties}>
               <a href="#try" className="btn btn-primary">
                 Try Zevar IQ
               </a>
               <a href="#how" className="btn btn-ghost">
-                <span aria-hidden="true">▷</span> See how it works
+                See how it works
               </a>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold" style={{ color: "var(--muted)" }}>
-              <li>
-                <span style={{ color: "var(--gold)" }}>✓</span> Stuck-gold number in under a second
-              </li>
-              <li>
-                <span style={{ color: "var(--gold)" }}>✓</span> AI reads every design photo
-              </li>
-              <li>
-                <span style={{ color: "var(--gold)" }}>✓</span> Nothing is sent to karigars
-              </li>
+            <ul className="enter mt-10 grid gap-3 text-sm font-semibold sm:flex sm:flex-wrap sm:gap-x-7" style={{ "--d": "540ms", color: "rgba(251,246,234,0.82)" } as React.CSSProperties}>
+              {["Stuck-gold number in under a second", "AI reads every design photo", "Nothing is sent to karigars"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Tick /> {t}
+                </li>
+              ))}
             </ul>
           </div>
           <HeroArt />
         </div>
+        <hr className="rule-gold" />
       </section>
 
       {/* The three things being tracked */}
-      <section id="features" className="scroll-mt-16 bg-white py-16 sm:py-20">
+      <section id="features" className="scroll-mt-16 py-20 sm:py-28" style={{ background: "var(--paper)" }}>
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold sm:text-5xl">Control Your Stock From One Dashboard</h2>
-            <p className="mt-4 text-lg" style={{ color: "var(--muted)" }}>
-              Purchases, inventory and sales, tracked together, so you can see what your gold is doing.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <Head kicker="Everything in one place" title="Control Your Stock From One Dashboard" sub="Purchases, inventory and sales, tracked together, so you can see what your gold is doing." />
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
             {[
               { icon: "bag", t: "Purchases", d: "Record each piece you stock in: its photo, weight, quantity and stock-in date." },
               { icon: "gem", t: "Inventory", d: "See every design with its age, idle days, and the grams of gold still on the shelf." },
               { icon: "chart", t: "Sales", d: "Match your sales file to designs and see what sells and what has not moved in 12 months." },
-            ].map((f) => (
-              <div key={f.t} className="card p-7">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ background: "var(--cream)", color: "var(--gold)" }}>
+            ].map((f, i) => (
+              <div key={f.t} className="reveal lift card group p-8" style={{ "--d": i * 110 + "ms" } as React.CSSProperties}>
+                <span
+                  className="flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110"
+                  style={{ background: "var(--maroon-900)", color: "var(--gold-300)", boxShadow: "0 0 0 5px rgba(201,151,58,0.2)" }}
+                >
                   <Icon name={f.icon} />
                 </span>
-                <h3 className="mt-5 text-xl font-bold">{f.t}</h3>
-                <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
+                <h3 className="mt-6 text-2xl">{f.t}</h3>
+                <p className="mt-3" style={{ color: "var(--muted)" }}>
                   {f.d}
                 </p>
               </div>
@@ -547,59 +581,53 @@ export default function Home() {
       </section>
 
       {/* The working app */}
-      <main className="flex-1" style={{ background: "var(--cream)" }}>
-        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-16 sm:px-6 sm:py-20">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="chip chip-gold">Try it now</span>
-            <h2 className="mt-4 text-3xl font-bold sm:text-5xl">Add Your Stock and Sales</h2>
-            <p className="mt-3 text-lg" style={{ color: "var(--muted)" }}>
-              Use your own photos and sales file, or load the sample data to see it work.
-            </p>
-          </div>
+      <main className="flex-1" style={{ background: "linear-gradient(180deg, var(--ivory), var(--ivory-2))" }}>
+        <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-20 sm:px-6 sm:py-28">
+          <Head kicker="Try it now" title="Add Your Stock and Sales" sub="Use your own photos and sales file, or load the sample data to see it work." />
 
           {/* The working card */}
-          <section id="try" className="card scroll-mt-20 p-5 sm:p-8">
+          <section id="try" className="reveal card scroll-mt-20 p-5 sm:p-9" style={{ boxShadow: "var(--shadow-lift)" }}>
             <div className="grid gap-8 md:grid-cols-2">
               <div>
                 <div className="flex items-center gap-3">
                   <span className="step-num">1</span>
-                  <h3 className="text-lg font-bold">Stock photos (purchases)</h3>
+                  <h3 className="text-2xl">Stock photos (purchases)</h3>
                 </div>
-                <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
+                <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
                   One photo per design. Then set grams, quantity and stock-in date for each.
                 </p>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div className="upload mt-4 flex flex-wrap items-center gap-3">
                   <input type="file" accept="image/*" multiple onChange={(e) => addPhotos(e.target.files)} />
                   <button className="btn btn-ghost btn-sm" onClick={loadSample} disabled={running}>
                     Try with sample data (20 photos)
                   </button>
                 </div>
-                <div className="mt-5 rounded-xl p-4" style={{ background: "var(--cream)" }}>
+                <div className="mt-5 rounded-2xl p-4" style={{ background: "var(--ivory-2)" }}>
                   <div className="text-sm font-bold" style={{ color: "var(--ink)" }}>
                     Stock list (optional)
                   </div>
                   <p className="mt-1 text-xs" style={{ color: "var(--muted)" }}>
                     CSV with design_id, weight_grams, quantity, stock_in_date, and optionally design_name, ornament_type, purity and karigar. It fills in every photo at once.
                   </p>
-                  <div className="mt-3">
+                  <div className="upload mt-3">
                     <input type="file" accept=".csv,text/csv" onChange={(e) => onStockFile(e.target.files?.[0])} />
                   </div>
                   {stockName && (
-                    <p className="mt-2 text-xs font-semibold" style={{ color: "var(--good)" }}>
+                    <p className="pop mt-2 text-xs font-semibold" style={{ color: "var(--good)" }}>
                       ✓ {stockName}. {stockNote}
                     </p>
                   )}
                   <p className="mt-3 text-xs" style={{ color: "var(--muted)" }}>
                     Need demo files?{" "}
-                    <a className="font-bold underline" href="/sample/designs.csv" download>
+                    <a className="font-bold underline decoration-[var(--gold)] underline-offset-2 hover:text-[var(--gold-700)]" href="/sample/designs.csv" download>
                       designs.csv
                     </a>
                     {" · "}
-                    <a className="font-bold underline" href="/sample/sales.csv" download>
+                    <a className="font-bold underline decoration-[var(--gold)] underline-offset-2 hover:text-[var(--gold-700)]" href="/sample/sales.csv" download>
                       sales.csv
                     </a>
                     {" · "}
-                    <a className="font-bold underline" href="/sample/zevar-demo-photos.zip" download>
+                    <a className="font-bold underline decoration-[var(--gold)] underline-offset-2 hover:text-[var(--gold-700)]" href="/sample/zevar-demo-photos.zip" download>
                       20 demo photos (.zip)
                     </a>
                   </p>
@@ -614,12 +642,12 @@ export default function Home() {
               <div>
                 <div className="flex items-center gap-3">
                   <span className="step-num">2</span>
-                  <h3 className="text-lg font-bold">Sales file</h3>
+                  <h3 className="text-2xl">Sales file</h3>
                 </div>
-                <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
+                <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
                   CSV with columns design_id, date, amount. design_id must match the Design ID on each photo (it starts as the file name; you can edit it).
                 </p>
-                <div className="mt-4">
+                <div className="upload mt-4">
                   <input
                     type="file"
                     accept=".csv,text/csv"
@@ -631,19 +659,19 @@ export default function Home() {
                   />
                 </div>
                 {csvName && (
-                  <p className="mt-3 text-xs font-semibold" style={{ color: "var(--good)" }}>
+                  <p className="pop mt-3 text-xs font-semibold" style={{ color: "var(--good)" }}>
                     ✓ Loaded {csvName}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4 border-t pt-6" style={{ borderColor: "var(--line)" }}>
+            <div className="mt-9 flex flex-wrap items-center gap-4 border-t pt-7" style={{ borderColor: "var(--line)" }}>
               <span className="step-num">3</span>
               <button className="btn btn-primary" disabled={running} onClick={analyseAll}>
                 {running ? tagging || "Working…" : "Analyze"}
               </button>
-              <p className="text-sm" style={{ color: "var(--muted)" }}>
+              <p className="min-w-[12rem] flex-1 text-sm" style={{ color: "var(--muted)" }}>
                 The stuck-gold summary appears instantly; the AI finishes tagging a few seconds later.
               </p>
             </div>
@@ -712,11 +740,11 @@ export default function Home() {
           />
 
           {items.length > 0 && (
-            <details className="card p-5" open={photosOpen} onToggle={(e) => setPhotosOpen((e.target as HTMLDetailsElement).open)}>
-              <summary>Photos and details ({items.length})</summary>
-              <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            <details className="card p-5 sm:p-6" open={photosOpen} onToggle={(e) => setPhotosOpen((e.target as HTMLDetailsElement).open)}>
+              <summary className="text-lg">Photos and details ({items.length})</summary>
+              <ul className="mt-5 grid gap-3 md:grid-cols-2">
                 {items.map((i) => (
-                  <li key={i.id} className="flex gap-3 rounded-xl border p-3" style={{ borderColor: "var(--line)" }}>
+                  <li key={i.id} className="flex gap-3 rounded-2xl border p-3 transition-colors hover:border-[var(--gold-300)]" style={{ borderColor: "var(--line)" }}>
                     <img src={i.preview} alt={i.id} className="h-20 w-20 flex-none rounded-xl object-cover" />
                     <div className="min-w-0 flex-1 space-y-2 text-sm">
                       {i.name && (
@@ -769,8 +797,8 @@ export default function Home() {
           )}
 
           {analysis && (
-            <details className="card p-5" open={tagsOpen} onToggle={(e) => setTagsOpen((e.target as HTMLDetailsElement).open)}>
-              <summary>
+            <details className="card p-5 sm:p-6" open={tagsOpen} onToggle={(e) => setTagsOpen((e.target as HTMLDetailsElement).open)}>
+              <summary className="text-lg">
                 Check the AI&apos;s tags
                 {unsureCount > 0 && <span className="chip chip-warn">{unsureCount} need review</span>}
               </summary>
@@ -789,8 +817,8 @@ export default function Home() {
                   return (
                     <li
                       key={i.id}
-                      className="flex gap-3 rounded-xl border p-3 text-xs"
-                      style={{ borderColor: unsure ? "#e8c46a" : "var(--line)", background: unsure ? "var(--warn-soft)" : "#fff" }}
+                      className="flex gap-3 rounded-2xl border p-3 text-xs"
+                      style={{ borderColor: unsure ? "#e0b95a" : "var(--line)", background: unsure ? "var(--warn-soft)" : "var(--paper)" }}
                     >
                       <img src={i.preview} alt={i.id} className="h-14 w-14 flex-none rounded-xl object-cover" />
                       <div className="min-w-0 space-y-1.5">
@@ -833,28 +861,23 @@ export default function Home() {
         </div>
       </main>
 
-      {/* Black "why" section */}
-      <section className="section-black py-16 sm:py-20">
+      {/* The "why" section, in the dark */}
+      <section className="section-dark py-20 sm:py-28">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold sm:text-5xl">Built for the Way Jewellers Work</h2>
-            <p className="mt-4 text-lg" style={{ color: "rgba(255,255,255,0.7)" }}>
-              Fast, simple and always under your control.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Head dark kicker="Why jewellers use it" title="Built for the Way Jewellers Work" sub="Fast, simple and always under your control." />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { icon: "bolt", t: "Stuck gold in a second", d: "Weights, dates and sales are added up instantly. You never wait on the AI for the headline number." },
               { icon: "eye", t: "AI that reads designs", d: "Each photo is tagged from a fixed list, and anything the AI is unsure about is flagged for you." },
               { icon: "check", t: "You stay in control", d: "Approve or edit every reorder. Nothing is ever sent to a karigar automatically." },
               { icon: "file", t: "Works with what you have", d: "Your own stock photos and a simple sales CSV. No special hardware or set-up." },
-            ].map((w) => (
-              <div key={w.t} className="rounded-2xl p-6" style={{ background: "#161616", border: "1px solid #2a2a2a" }}>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: "var(--gold)", color: "#1a1204" }}>
+            ].map((w, i) => (
+              <div key={w.t} className="reveal dark-card p-7" style={{ "--d": i * 90 + "ms" } as React.CSSProperties}>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full" style={{ background: "linear-gradient(135deg,#e8c872,#b2802b)", color: "var(--maroon-950)" }}>
                   <Icon name={w.icon} />
                 </span>
-                <h3 className="mt-5 text-lg font-bold">{w.t}</h3>
-                <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.68)" }}>
+                <h3 className="mt-6 text-xl">{w.t}</h3>
+                <p className="mt-3 text-sm" style={{ color: "rgba(251,246,234,0.7)" }}>
                   {w.d}
                 </p>
               </div>
@@ -864,26 +887,28 @@ export default function Home() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-16 bg-white py-16 sm:py-20">
+      <section id="how" className="scroll-mt-16 py-20 sm:py-28" style={{ background: "var(--paper)" }}>
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-bold sm:text-5xl">From Photo to Reorder List in Three Steps</h2>
-            <p className="mt-4 text-lg" style={{ color: "var(--muted)" }}>
-              AI is used only where the input is fuzzy: reading a design from a photo, and explaining a pick. Everything else is plain arithmetic you can check.
-            </p>
-          </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <Head
+            kicker="How it works"
+            title="From Photo to Reorder List in Three Steps"
+            sub="AI is used only where the input is fuzzy: reading a design from a photo, and explaining a pick. Everything else is plain arithmetic you can check."
+          />
+          <div className="relative mt-16 grid gap-6 md:grid-cols-3">
+            <div className="absolute left-[16%] right-[16%] top-[1.2rem] hidden h-px md:block" style={{ background: "linear-gradient(90deg, transparent, var(--gold), transparent)" }} aria-hidden="true" />
             {[
               { n: "1", t: "AI reads each design", d: "Each photo is tagged with a category, style and price band from a fixed list, and anything uncertain is flagged for you." },
               { n: "2", t: "Plain maths finds stuck stock", d: "Your sales file is matched to designs. Anything unsold for 12 months with stock left is stuck, and its gold is added up." },
               { n: "3", t: "You decide what to reorder", d: "You get a reorder list and a do-not-reorder list with a reason for each. Approve or edit every item." },
-            ].map((s) => (
-              <div key={s.n} className="card p-7">
-                <span className="step-num">{s.n}</span>
-                <h3 className="mt-5 text-xl font-bold">{s.t}</h3>
-                <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
-                  {s.d}
-                </p>
+            ].map((s, i) => (
+              <div key={s.n} className="reveal" style={{ "--d": i * 130 + "ms" } as React.CSSProperties}>
+                <span className="step-num relative z-10">{s.n}</span>
+                <div className="lift card mt-5 p-7">
+                  <h3 className="text-2xl">{s.t}</h3>
+                  <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
+                    {s.d}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -891,19 +916,19 @@ export default function Home() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-16 py-16 sm:py-20" style={{ background: "var(--cream)" }}>
+      <section id="faq" className="scroll-mt-16 py-20 sm:py-28" style={{ background: "var(--ivory)" }}>
         <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-          <h2 className="text-center text-3xl font-bold sm:text-5xl">Frequently Asked Questions</h2>
-          <div className="mt-10 space-y-3">
+          <Head kicker="Questions" title="Frequently Asked Questions" />
+          <div className="mt-12 space-y-3">
             {[
               { q: "What files do I need?", a: "Photos of your designs, and a sales file (CSV) with three columns: design_id, date and amount. design_id must match the Design ID shown on each photo." },
               { q: "Is the AI always right?", a: "No. Each tag comes with a confidence score, and anything the AI is unsure about is highlighted for you to check or change. Nothing is hidden or corrected silently." },
               { q: "Does Zevar IQ contact my karigars?", a: "Never. It only shows lists. You approve or edit every item, and any ordering stays with you." },
               { q: "Where does my data go?", a: "Your photos and sales file stay in your browser while you work. Photos are sent to the AI service only to be read for their tags, and nothing is kept in a database." },
-            ].map((f) => (
-              <details key={f.q} className="card p-5">
-                <summary>{f.q}</summary>
-                <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
+            ].map((f, i) => (
+              <details key={f.q} className="reveal faq card p-5 sm:px-7 sm:py-6" style={{ "--d": i * 70 + "ms" } as React.CSSProperties}>
+                <summary className="text-lg">{f.q}</summary>
+                <p className="mt-3 pl-[1.2rem]" style={{ color: "var(--muted)" }}>
                   {f.a}
                 </p>
               </details>
@@ -914,10 +939,10 @@ export default function Home() {
 
       {/* Gold call-to-action band */}
       <section className="gold-band">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-12 sm:px-6">
-          <div>
-            <h2 className="text-2xl font-bold sm:text-3xl">Ready to see what is locking up your gold?</h2>
-            <p className="mt-1 text-sm font-medium" style={{ opacity: 0.8 }}>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6">
+          <div className="reveal">
+            <h2 className="text-3xl sm:text-4xl">Ready to see what is locking up your gold?</h2>
+            <p className="mt-2 font-medium" style={{ opacity: 0.8 }}>
               Load the sample data and watch it work in seconds.
             </p>
           </div>
@@ -927,16 +952,18 @@ export default function Home() {
         </div>
       </section>
 
-      <footer style={{ background: "var(--navy-900)", color: "rgba(255,255,255,0.72)" }}>
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-xs sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <Logo />
-            <span className="text-sm font-bold text-white">
-              Zevar <span style={{ color: "var(--gold)" }}>IQ</span>
+      <footer style={{ background: "var(--maroon-950)", color: "rgba(251,246,234,0.7)" }}>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-9 text-sm sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex items-center gap-2.5">
+              <Logo size={26} />
+              <span className="font-[family-name:var(--font-fraunces)] text-lg font-semibold" style={{ color: "var(--ivory)" }}>
+                Zevar <span style={{ color: "var(--gold-300)" }}>IQ</span>
+              </span>
             </span>
-            <span>· A hackathon MVP for independent jewellers</span>
+            <span>A hackathon MVP for independent jewellers</span>
           </div>
-          <a href="/sample/photos/CREDITS.md" className="underline hover:text-white">
+          <a href="/sample/photos/CREDITS.md" className="nav-link">
             Sample photo credits (Wikimedia Commons)
           </a>
         </div>

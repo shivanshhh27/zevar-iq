@@ -43,21 +43,21 @@ export default function ChatBot() {
   return (
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       {open && (
-        <div className="card flex h-[28rem] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden p-0" role="dialog" aria-label="Zevar IQ chat">
-          <div className="flex items-center justify-between px-4 py-3" style={{ background: "var(--navy-900)", color: "#fff" }}>
+        <div className="pop card flex h-[30rem] max-h-[calc(100svh-7rem)] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden p-0" style={{ boxShadow: "0 30px 80px rgba(28,7,9,0.45)" }} role="dialog" aria-label="Zevar IQ chat">
+          <div className="flex items-center justify-between px-4 py-3" style={{ background: "linear-gradient(135deg, var(--maroon-800), var(--maroon-950))", color: "#fff", borderBottom: "2px solid var(--gold)" }}>
             <span className="flex items-center gap-3">
               <span className="oli-avatar" aria-hidden="true" />
               <span className="leading-tight">
-                <span className="block font-bold">Ask Oli</span>
+                <span className="block font-[family-name:var(--font-fraunces)] text-lg font-semibold">Ask Oli</span>
                 <span className="block text-xs font-normal opacity-75">Zevar IQ assistant</span>
               </span>
             </span>
-            <button className="text-sm font-bold underline" onClick={() => setOpen(false)}>
+            <button className="rounded-full px-3 py-1.5 text-sm font-bold transition-colors hover:bg-white/10" style={{ color: "var(--gold-300)" }} onClick={() => setOpen(false)}>
               Close
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" style={{ background: "var(--ivory)" }}>
             {messages.length === 0 && (
               <div>
                 <p style={{ color: "var(--muted)" }}>Ask about what Zevar IQ does, how it works, your data, or pricing.</p>
@@ -71,18 +71,20 @@ export default function ChatBot() {
               </div>
             )}
             {messages.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
+              <div key={i} className={`pop ${m.role === "user" ? "flex justify-end" : "flex justify-start"}`}>
                 <p
                   className="max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2"
-                  style={m.role === "user" ? { background: "var(--gold)", color: "#111" } : { background: "#fff", border: "1px solid var(--line)" }}
+                  style={m.role === "user" ? { background: "linear-gradient(135deg,#e8c872,#c9973a)", color: "var(--maroon-950)", borderBottomRightRadius: 6 } : { background: "var(--paper)", border: "1px solid var(--line)", borderBottomLeftRadius: 6 }}
                 >
                   {m.content}
                 </p>
               </div>
             ))}
             {busy && (
-              <p className="text-xs font-semibold" style={{ color: "var(--muted)" }}>
-                Thinking…
+              <p className="typing text-xs font-semibold" style={{ color: "var(--muted)" }} aria-label="Thinking">
+                <span />
+                <span />
+                <span />
               </p>
             )}
             {error && <p className="alert alert-warn">{error}</p>}
@@ -98,11 +100,11 @@ export default function ChatBot() {
             }}
           >
             <input className="input min-w-0 flex-1" value={text} maxLength={500} placeholder="Type your question" aria-label="Your question" onChange={(e) => setText(e.target.value)} />
-            <button className="btn btn-primary" type="submit" disabled={busy || !text.trim()}>
+            <button className="btn btn-primary btn-sm" type="submit" disabled={busy || !text.trim()}>
               Send
             </button>
           </form>
-          <p className="px-3 pb-2 text-[11px]" style={{ color: "var(--muted)" }}>
+          <p className="px-3 pb-2.5 text-[11px]" style={{ color: "var(--muted)" }}>
             AI answers can be wrong. Please check anything important.
           </p>
         </div>
@@ -110,13 +112,16 @@ export default function ChatBot() {
       <div className="flex flex-col items-center gap-1">
         {!open && (
           <button className="oli" onClick={() => setOpen(true)} aria-label="Chat with Oli, the Zevar IQ assistant" title="Hi, I am Oli. Ask me anything!">
+            <span className="oli-tip" aria-hidden="true">
+              Hi, I am Oli. Ask me anything!
+            </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/oli/oli-open.png" alt="" width={340} height={356} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="oli-closed" src="/oli/oli-closed.png" alt="" width={340} height={356} aria-hidden="true" />
           </button>
         )}
-        <button className="btn btn-primary shadow-lg" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <button className="btn btn-primary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
           {open ? "Hide chat" : "Chat with us"}
         </button>
       </div>
